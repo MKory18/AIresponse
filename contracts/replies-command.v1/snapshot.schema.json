@@ -1,0 +1,63 @@
+{
+  "$comment": "replies-command.v1 — GET /api/v1/command/snapshot. v1 never breaks: an optional field may be ADDED inside data; removing/renaming/retyping = v2 folder. The guard test (tests/contracts-replies-command.test.ts) validates the golden example AND the live route output against this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["system", "version", "generated_at", "range", "data"],
+  "properties": {
+    "system": { "enum": ["replies"] },
+    "version": { "enum": ["v1"] },
+    "generated_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}$" },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "to": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conversations_daily", "objections", "answered_outside_since", "answered_outside_channels", "objections_basis", "truncated"],
+      "properties": {
+        "conversations_daily": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["date", "country", "channel", "page", "opened", "answered_in_system", "answered_outside", "to_order", "median_first_reply_sec"],
+            "properties": {
+              "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              "country": { "type": ["string", "null"] },
+              "channel": { "enum": ["whatsapp", "messenger", "instagram", "telegram", "tiktok", "web"] },
+              "page": { "type": "string" },
+              "opened": { "type": "integer", "minimum": 0 },
+              "answered_in_system": { "type": "integer", "minimum": 0 },
+              "answered_outside": { "type": "integer", "minimum": 0 },
+              "to_order": { "type": "integer", "minimum": 0 },
+              "median_first_reply_sec": { "type": ["integer", "null"], "minimum": 0 }
+            }
+          }
+        },
+        "objections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["product", "label", "count"],
+            "properties": {
+              "product": { "type": ["string", "null"] },
+              "label": { "enum": ["PRICE_HIGH", "HESITANT", "COMPARISON", "QUANTITY", "WANT_DIFFERENT", "NOT_READY"] },
+              "count": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "answered_outside_since": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "answered_outside_channels": { "type": "array", "items": { "enum": ["messenger"] } },
+        "objections_basis": { "type": "string" },
+        "truncated": { "type": "boolean" }
+      }
+    }
+  }
+}

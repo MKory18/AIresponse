@@ -2,7 +2,7 @@
  * R2 — GET /api/v1/ad-signals: أعداد بس لكل إعلان ولكل يوم، خلية < 5 محذوفة، بلا بيانات عميل،
  * توكن بصلاحية ads.read (توكن الميديا باير الافتراضي ما عنده)، وتحقق الاستعلام = 400.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { clearRateLimitMemory } from "@/core/api/rate-limit";
 import type { Db } from "@/modules/customers/service";
@@ -59,6 +59,10 @@ const call = (t: string, qs = "since=2026-11-10") => adSignalsGET(req(`/api/v1/a
 const json = async (r: Response): Promise<Row> => (await r.json()) as Row;
 
 beforeEach(() => {
+  // ثبّت الساعة: المسار بيحسب «اليوم» من الساعة الحقيقية، والتواريخ هون ثابتة (2026-11) — بدون هيك الاختبار بيفشل
+  // لما يمرّ أكتر من 31 يوم (حد since الأقصى). Date بس: المؤقتات الحقيقية ما بتتأثر.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
   seq = 0;
   for (const k of Object.keys(stores())) stores()[k].length = 0;
   stores().workspace.push(
@@ -66,6 +70,10 @@ beforeEach(() => {
     { id: WS_B, name: "Other", slug: "other", timezone: "UTC", integrationSettings: {} }
   );
   clearRateLimitMemory();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("الحساب: أعداد لكل إعلان ولكل يوم", () => {

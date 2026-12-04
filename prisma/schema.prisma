@@ -393,11 +393,31 @@ model Conversation {
   messages      Message[]
   orders        Order[]
   customerIntel CustomerIntel?
+  pageEchoes    PageEcho[]
 
   @@unique([workspaceId, channelConversationId])
   @@index([workspaceId, status])
   @@index([workspaceId, lastCustomerMessageAt])
   @@index([workspaceId, deletedAt])
+}
+
+/// ردّ طلع من صفحة فيسبوك مباشرة (صندوق الصفحة / تطبيق ميتا) مش من نظامنا — صدى `is_echo` اللي كان يترمي.
+/// ⚠️ بلا نص ولا PSID ولا اسم: بس مرجع الرسالة ووقتها ومحادثتها. بيغذّي `answered_outside` بباب Command.
+/// صدى رسائلنا نحنا (نفس الـ mid بجدول Message) بيتفلتر وقت القراءة مش هون — الصدى ممكن يوصل قبل ما نسجّل الـ mid.
+model PageEcho {
+  id                String   @id @default(cuid())
+  workspaceId       String
+  channelId         String
+  conversationId    String
+  externalMessageId String
+  appId             String?
+  sentAt            DateTime
+  createdAt         DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, externalMessageId])
+  @@index([workspaceId, sentAt])
 }
 
 enum SenderType {

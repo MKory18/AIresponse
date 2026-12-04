@@ -1,7 +1,7 @@
 import { enqueueJob } from "@/modules/jobs/service";
 import { atomically } from "../webhook-tx";
 import { childLogger } from "@/core/logger";
-import { deriveEventId, extractFacebookReferralSignals, type MetaWebhookPayload } from "./normalizer";
+import { deriveEventId, extractFacebookPageEchoes, extractFacebookReferralSignals, type MetaWebhookPayload } from "./normalizer";
 import { normalizeFeedComments } from "./comments";
 import { FacebookChannelAdapter } from "./adapter";
 import { getChannelAdapter } from "../registry";
@@ -87,6 +87,8 @@ async function ingestSinglePage(db: Db, payload: unknown, pageId: string): Promi
 
   // P12: إحالات بلا رسالة (زبون قديم كبس إعلانًا/رابط رمز) — لمسة إسناد فقط.
   const referralSignals = extractFacebookReferralSignals(payload as MetaWebhookPayload, pageId, externalEventId);
+  // Command: ردود الصفحة المباشرة (is_echo) — مرجع ووقت بس، بلا نص. ما بتغيّر أي سلوك: ما بتخلق رسالة ولا محادثة.
+  const pageEchoes = extractFacebookPageEchoes(payload as MetaWebhookPayload, pageId);
 
   // OCR-2026-10-16 (سباق): «إنشاء الحدث ← الطابور» داخل معاملة واحدة عند
   // توفرها؛ قاعدة الذاكر (بلا معاملة) تسير بالتسلسل نفسه.
@@ -112,7 +114,7 @@ async function ingestSinglePage(db: Db, payload: unknown, pageId: string): Promi
       }
       throw err;
     }
-    if (normalized.length > 0 || referralSignals.length > 0) {
+    if (normalized.length > 0 || referralSignals.length > 0 || pageEchoes.length > 0) {
       await enqueueJob(tx, {
         workspaceId,
         type: "process_webhook_event",
@@ -122,6 +124,7 @@ async function ingestSinglePage(db: Db, payload: unknown, pageId: string): Promi
           channelAccountId: account.id,
           messages: normalized,
           ...(referralSignals.length > 0 ? { referralSignals } : {}),
+          ...(pageEchoes.length > 0 ? { pageEchoes } : {}),
         },
       });
     } else {

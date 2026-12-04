@@ -1,0 +1,52 @@
+{
+  "system": "replies",
+  "version": "v1",
+  "generated_at": "2026-12-04T10:30:00+03:00",
+  "range": { "from": "2026-12-01", "to": "2026-12-03" },
+  "data": {
+    "conversations_daily": [
+      {
+        "date": "2026-12-01",
+        "country": "SY",
+        "channel": "messenger",
+        "page": "Zaki Shop SY",
+        "opened": 42,
+        "answered_in_system": 35,
+        "answered_outside": 4,
+        "to_order": 9,
+        "median_first_reply_sec": 48
+      },
+      {
+        "date": "2026-12-01",
+        "country": "JO",
+        "channel": "whatsapp",
+        "page": "ch_hkdmfpeo",
+        "opened": 18,
+        "answered_in_system": 17,
+        "answered_outside": 0,
+        "to_order": 5,
+        "median_first_reply_sec": 31
+      },
+      {
+        "date": "2026-12-02",
+        "country": null,
+        "channel": "messenger",
+        "page": "Zaki Shop SY",
+        "opened": 1,
+        "answered_in_system": 0,
+        "answered_outside": 0,
+        "to_order": 0,
+        "median_first_reply_sec": null
+      }
+    ],
+    "objections": [
+      { "product": "SKU-1001", "label": "PRICE_HIGH", "count": 7 },
+      { "product": "SKU-1001", "label": "HESITANT", "count": 3 },
+      { "product": null, "label": "COMPARISON", "count": 2 }
+    ],
+    "answered_outside_since": "2026-12-04",
+    "answered_outside_channels": ["messenger"],
+    "objections_basis": "keyword_classifier_v1: deterministic Arabic keywords on customer messages inside the server; no model call; one count per conversation per label",
+    "truncated": false
+  }
+}
