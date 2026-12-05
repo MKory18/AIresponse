@@ -56,6 +56,7 @@ export const TOKEN_SCOPES = [
   "ads.read",
   "retarget.create",
   "retarget.read",
+  "command.read",
 ] as const;
 export type TokenScope = (typeof TOKEN_SCOPES)[number];
 
@@ -63,6 +64,8 @@ export type TokenScope = (typeof TOKEN_SCOPES)[number];
 export const TOKEN_PRESETS = {
   mediabuyer: { nameAr: "الميديا باير", scopes: ["capacity.read"], optionalScopes: ["ads.read"] },
   clipper: { nameAr: "الكليبر", scopes: ["retarget.create", "retarget.read"] },
+  // مركز القيادة (Zaki Command): قراءة أعداد مجمّعة فقط — ولا محادثات ولا أسماء ولا أرقام.
+  command: { nameAr: "مركز القيادة", scopes: ["command.read"] },
 } as const satisfies Record<string, { nameAr: string; scopes: readonly TokenScope[]; optionalScopes?: readonly TokenScope[] }>;
 export type TokenSystem = keyof typeof TOKEN_PRESETS;
 export const TOKEN_SYSTEMS = Object.keys(TOKEN_PRESETS) as TokenSystem[];

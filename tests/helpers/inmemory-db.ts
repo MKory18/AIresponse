@@ -223,6 +223,7 @@ function makeModel(name: string, store: Row[], defaults: Row = {}) {
         campaignRecipient: (r, w) => r.campaignId === w.campaignId && r.customerId === w.customerId,
         // P12 — قيود الربط مع المنظومة (مطابقة لترحيل p12_ecosystem_integrations).
         attributionTouch: (r, w) => r.dedupeKey === w.dedupeKey,
+        pageEcho: (r, w) => r.conversationId === w.conversationId && r.externalMessageId === w.externalMessageId,
         integrationConnection: (r, w) => r.workspaceId === w.workspaceId && r.system === w.system,
         integrationToken: (r, w) => r.tokenHash === w.tokenHash,
         integrationDelivery: (r, w) => r.dedupeKey === w.dedupeKey,
@@ -410,6 +411,7 @@ export function createFakeDb() {
   const workspaceRows: Row[] = [];
   // P12
   const attributionTouchRows: Row[] = [];
+  const pageEchoRows: Row[] = [];
   const integrationConnectionRows: Row[] = [];
   const integrationTokenRows: Row[] = [];
   const integrationDeliveryRows: Row[] = [];
@@ -446,6 +448,7 @@ export function createFakeDb() {
       campaignEvent: campaignEventRows,
       workspace: workspaceRows,
       attributionTouch: attributionTouchRows,
+      pageEcho: pageEchoRows,
       integrationConnection: integrationConnectionRows,
       integrationToken: integrationTokenRows,
       integrationDelivery: integrationDeliveryRows,
@@ -513,6 +516,8 @@ export function createFakeDb() {
     workspace: makeModel("workspace", workspaceRows, { plan: "FREE", timezone: "UTC", integrationSettings: {}, tags: [], isActive: true, isArchived: false, isApproved: false, deletedAt: null }),
     // P12 — نماذج الربط مع المنظومة وباب الوكلاء.
     attributionTouch: makeModel("attributionTouch", attributionTouchRows, { episodeStart: false, adId: null, adSourceType: null, ctwaClidEnc: null, refCode: null, codeStatus: null, codeProductCode: null, codeCampaignRef: null, codeWindowDays: null, pageId: null, psidEnc: null, wabaId: null, messageId: null }),
+    // Command — صدى صفحة فيسبوك (مرجع + وقت، بلا نص/PSID).
+    pageEcho: makeModel("pageEcho", pageEchoRows, { appId: null }),
     integrationConnection: makeModel("integrationConnection", integrationConnectionRows, { baseUrl: null, tokenEncrypted: null, eventsUrl: null, eventsSecretEncrypted: null, enabled: true, settings: {}, lastOkAt: null, lastErrorAt: null, lastError: null }),
     integrationToken: makeModel("integrationToken", integrationTokenRows, { scopes: [], rateLimitPerMin: 60, dailyDraftCap: 20, expiresAt: null, revokedAt: null, lastUsedAt: null }),
     integrationDelivery: makeModel("integrationDelivery", integrationDeliveryRows, { method: "POST", eventId: null, idempotencyKey: null, status: "PENDING", attempts: 0, nextAttemptAt: null, responseCode: null, error: null, deliveredAt: null }),

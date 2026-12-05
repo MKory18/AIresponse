@@ -40,6 +40,7 @@ export interface MetaWebhookPayload {
         text?: string;
         is_echo?: boolean;
         is_deleted?: boolean;
+        app_id?: number | string;
         attachments?: { type?: string; payload?: { url?: string } }[];
         referral?: MetaReferral;
       };
@@ -214,4 +215,38 @@ export function deriveEventId(payload: unknown): string {
   // Fallback: stable content hash (identical redeliveries dedupe).
   const hash = crypto.createHash("sha256").update(JSON.stringify(payload)).digest("hex");
   return `fb:hash:${hash.slice(0, 32)}`;
+}
+
+/** صدى رسالة طلعت من الصفحة (is_echo) — مرجع ووقت بس. ما بنخزّن نص ولا PSID بأي مكان بعد حل المحادثة. */
+export interface FacebookPageEcho {
+  /** PSID الزبون (recipient) — بيُستعمل لحل المحادثة بالمعالج وما بينكتب بجدول. */
+  psid: string;
+  mid: string;
+  appId: string | null;
+  timestamp: Date;
+}
+
+/**
+ * سيستم Command — ردود الصفحة المباشرة (صندوق الصفحة): الصدى كان يترمي (`normalizeFacebookWebhook`
+ * بيتجاهله عن قصد وهاد ما بيتغيّر). هون بنلتقط مرجعه ووقته بس، حتى تنحسب المحادثة «انردّ عليها من برّا».
+ * ⚠️ الصدى بيشمل كمان صدى رسائلنا نحنا — بيتفلتر وقت القراءة بالـ mid (باب Command)، مش هون.
+ */
+export function extractFacebookPageEchoes(payload: MetaWebhookPayload, pageId: string): FacebookPageEcho[] {
+  const out: FacebookPageEcho[] = [];
+  for (const entry of payload.entry ?? []) {
+    if (entry.id !== pageId) continue;
+    for (const event of entry.messaging ?? []) {
+      const msg = event.message;
+      if (!msg?.is_echo || msg.is_deleted || !msg.mid) continue;
+      // بالصدى: sender = الصفحة · recipient = الزبون.
+      if (event.sender?.id !== pageId || !event.recipient?.id) continue;
+      out.push({
+        psid: event.recipient.id,
+        mid: msg.mid,
+        appId: msg.app_id === undefined || msg.app_id === null ? null : String(msg.app_id).slice(0, 32),
+        timestamp: event.timestamp ? new Date(event.timestamp) : new Date(),
+      });
+    }
+  }
+  return out;
 }

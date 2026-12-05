@@ -497,6 +497,17 @@ export async function handleProcessWebhookEvent(db: HandlerDb, payload: Record<s
     }
   }
 
+  // Command: ردود الصفحة المباشرة → PageEcho (أفضل جهد — قياس بس، ما بيفشّل الدفعة ولا بيأثر على الرد).
+  const echoes = (payload.pageEchoes as Array<Record<string, unknown>> | undefined) ?? [];
+  if (echoes.length > 0) {
+    try {
+      const { capturePageEchoes } = await import("@/modules/integrations/page-echoes");
+      if (channelId) await capturePageEchoes(db as never, { workspaceId, channelId, echoes });
+    } catch (err) {
+      log.warn({ webhookEventId, error: err instanceof Error ? err.message : String(err) }, "page_echoes_failed");
+    }
+  }
+
   try {
     await (db as any).webhookEvent.update({
       where: { id: webhookEventId },
